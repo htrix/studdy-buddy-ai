@@ -47,43 +47,53 @@ class QuizManager:
     
 
     def attempt_quiz(self):
-        for i,q in enumerate(self.questions):
+        for i, q in enumerate(self.questions):
             st.markdown(f"**Question {i+1} : {q['question']}**")
 
-            if q['type']=='MCQ':
-                user_answer = st.radio(
+            if q['type'] == 'MCQ':
+                key = f"mcq_{i}"
+                # initialize default in session_state so UI doesn't reset
+                if key not in st.session_state:
+                    st.session_state[key] = q['options'][0] if q.get('options') else ""
+                st.radio(
                     f"Select and answer for Question {i+1}",
                     q['options'],
-                    key=f"mcq_{i}"
+                    key=key
                 )
-
-                self.user_answers.append(user_answer)
 
             else:
-                user_answer=st.text_input(
+                key = f"fill_blank_{i}"
+                if key not in st.session_state:
+                    st.session_state[key] = ""
+                st.text_input(
                     f"Fill in the blank for Question {i+1}",
-                    key = f"fill_blank_{i}"
+                    key=key
                 )
 
-                self.user_answers.append(user_answer)
-
     def evaluate_quiz(self):
-        self.results=[]
+        self.results = []
+        self.user_answers = []
 
-        for i, (q,user_ans) in enumerate(zip(self.questions,self.user_answers)):
+        for i, q in enumerate(self.questions):
+            key = f"mcq_{i}" if q['type'] == 'MCQ' else f"fill_blank_{i}"
+            user_ans = st.session_state.get(key, "")
+            self.user_answers.append(user_ans)
+
             result_dict = {
-                'question_number' : i+1,
+                'question_number': i + 1,
                 'question': q['question'],
-                'question_type' :q["type"],
-                'user_answer' : user_ans,
-                'correct_answer' : q["correct_answer"],
-                "is_correct" : False
+                'question_type': q["type"],
+                'user_answer': user_ans,
+                'correct_answer': q["correct_answer"],
+                "is_correct": False
             }
 
             if q['type'] == 'MCQ':
                 result_dict['options'] = q['options']
-                result_dict["is_correct"] = user_ans == q["correct_answer"]
-
+                # Normalize and extract text portion if options are like "1 - Answer"
+                selected_text = user_ans.split('-', 1)[-1].strip().lower()
+                correct_text = q["correct_answer"].strip().lower()
+                result_dict["is_correct"] = selected_text == correct_text
             else:
                 result_dict['options'] = []
                 result_dict["is_correct"] = user_ans.strip().lower() == q['correct_answer'].strip().lower()
