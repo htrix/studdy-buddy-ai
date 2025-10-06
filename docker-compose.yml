@@ -1,0 +1,28 @@
+version: '3.9'
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: jenkins
+    user: root
+    privileged: true
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      - DOCKER_GID=${DOCKER_GID}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker
+      - ~/.kube/config:/root/.kube/config        # acesso ao cluster Kind
+      - jenkins_home:/var/jenkins_home
+      - ./jenkins_ssh:/root/.ssh
+
+    networks:
+      - kind                                      # conecta à rede do Kind
+
+networks:
+  kind:
+    external: true                                # rede já criada pelo Kind
+volumes:
+  jenkins_home:
