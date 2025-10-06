@@ -119,4 +119,3 @@ class QuizManager:
         except Exception as e:
             st.error(f"Failed to save results {e}")
             return None
-            
