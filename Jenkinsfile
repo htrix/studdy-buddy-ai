@@ -73,7 +73,7 @@ pipeline {
                     kubeconfig(credentialsId: 'kubeconfig', serverUrl: 'https://192.168.1.98:54031') {
                         sh '''
                         argocd login 192.168.1.98:31704 --username admin --password $(kubectl get secret -n argocd argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d) --insecure
-                        argocd app sync study
+                        argocd app sync studybuddy
                         '''
                     }
                 }
