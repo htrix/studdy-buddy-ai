@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: llmops-app
-          image: htrix/studybuddy:v7
+          image: htrix/studybuddy:__IMGE_TAG__ # Updated image tag to 'v7'
           ports:
             - containerPort: 8501
           env:
