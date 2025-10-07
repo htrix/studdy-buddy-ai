@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: llmops-app
-          image: htrix/studybuddy:v17
+          image: htrix/studybuddy:v7
           ports:
             - containerPort: 8501
           env:
